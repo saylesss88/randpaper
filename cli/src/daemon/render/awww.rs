@@ -1,9 +1,12 @@
-use crate::cli::Config;
-use crate::wallpaper::WallpaperCache;
-use anyhow::Context;
+use std::path::Path;
 use std::time::Duration;
+
+use anyhow::Context;
 use tokio::process::Command;
 use tokio::time::sleep;
+
+use crate::cli::Config;
+use crate::wallpaper::WallpaperCache;
 
 /// Attempts to find a compatible binary for `awww`.
 ///
@@ -68,6 +71,7 @@ pub async fn ensure_awww_daemon(awww_bin: &str) -> anyhow::Result<()> {
 pub async fn apply(
     config: &Config,
     cache: &WallpaperCache,
+    shared: Option<&Path>,
     monitors: &[String],
     awww_bin: &str,
 ) -> anyhow::Result<()> {
@@ -75,7 +79,7 @@ pub async fn apply(
     let fps = config.transition_fps.to_string();
 
     for monitor in monitors {
-        let img = cache.pick_random();
+        let img = shared.unwrap_or_else(|| cache.pick_random());
 
         let out = Command::new(awww_bin)
             .arg("img")

@@ -1,6 +1,6 @@
 use crate::wallpaper::WallpaperCache;
 use anyhow::Context;
-use std::path::PathBuf;
+use std::path::Path;
 use tokio::process::{Child, Command};
 
 /// Constructs the command-line arguments for `swaybg`.
@@ -11,28 +11,28 @@ use tokio::process::{Child, Command};
 /// * `monitors` - Slice of monitor names to apply wallpapers to.
 /// * `pick_random` - Closure that returns a path to a random image.
 /// * `mode` - Closure that returns the scaling mode (e.g., "fill").
-fn build_swaybg_args<F, M>(monitors: &[String], pick_random: F, mode: M) -> Vec<String>
-where
-    F: Fn() -> PathBuf,
-    M: Fn() -> String,
-{
+fn build_swaybg_args(
+    monitors: &[String],
+    shared: Option<&Path>,
+    cache: &WallpaperCache,
+) -> Vec<String> {
     let mut args = Vec::new();
     for monitor in monitors {
-        let img = pick_random();
+        let img = shared
+            .map(|p| p.to_path_buf())
+            .unwrap_or_else(|| cache.pick_random().to_path_buf());
         let Ok(abs_path) = img.canonicalize() else {
             continue;
         };
-
         args.push("-o".to_string());
         args.push(monitor.clone());
         args.push("-m".to_string());
-        args.push(mode());
+        args.push("fill".to_string());
         args.push("-i".to_string());
         args.push(abs_path.to_string_lossy().to_string());
     }
     args
 }
-
 /// Applies wallpapers using `swaybg`.
 ///
 /// Since `swaybg` does not have a daemon, this function:
@@ -45,9 +45,9 @@ pub async fn apply(
     cache: &WallpaperCache,
     monitors: &[String],
     current: &mut Option<Child>,
+    shared: Option<&Path>,
 ) -> anyhow::Result<()> {
-    let pick_random = || cache.pick_random().to_path_buf();
-    let args = build_swaybg_args(monitors, pick_random, || "fill".to_string());
+    let args = build_swaybg_args(monitors, shared, cache);
 
     if args.is_empty() {
         return Ok(());

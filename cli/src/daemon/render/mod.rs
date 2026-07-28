@@ -74,16 +74,21 @@ impl Renderer {
         cache: &WallpaperCache,
         monitors: &[String],
     ) -> anyhow::Result<()> {
+        // Pick once for all monitors if sync_outputs is enabled, otherwise None
+        // signals each backend to pick independently per monitor.
+        let shared = config.sync_outputs.then(|| cache.pick_random());
         match config.renderer {
-            RendererType::Swaybg => swaybg::apply(cache, monitors, &mut self.swaybg_child).await,
+            RendererType::Swaybg => {
+                swaybg::apply(cache, monitors, &mut self.swaybg_child, shared).await
+            }
             RendererType::Awww => {
                 let bin = self.awww_bin.as_deref().expect("Renderer::new sets this");
-                awww::apply(config, cache, monitors, bin).await
+                awww::apply(config, cache, shared, monitors, bin).await
             }
 
             #[cfg(feature = "native-renderer")]
             RendererType::Native => {
-                self.native.apply(cache, monitors);
+                self.native.apply(cache, monitors, shared);
                 Ok(())
             }
         }

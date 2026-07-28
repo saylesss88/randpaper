@@ -50,6 +50,10 @@ pub struct Cli {
 
     #[command(subcommand)]
     pub command: Option<Command>,
+
+    /// Apply the same wallpaper to all outputs
+    #[arg(long)]
+    pub sync_outputs: Option<bool>,
 }
 
 // Merge CLI Overrides
@@ -82,6 +86,9 @@ struct CliOverrides {
     transition_fps: Option<u8>,
 
     daemon: bool,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sync_outputs: Option<bool>,
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -123,6 +130,7 @@ pub struct Config {
     pub transition_step: u8,
     pub transition_fps: u8,
     pub daemon: bool,
+    pub sync_outputs: bool,
 }
 
 impl Default for Config {
@@ -137,6 +145,7 @@ impl Default for Config {
             transition_step: 90,
             transition_fps: 30,
             daemon: false,
+            sync_outputs: false,
         }
     }
 }
@@ -168,6 +177,7 @@ impl Config {
             transition_step: cli.transition_step,
             transition_fps: cli.transition_fps,
             daemon: cli.daemon,
+            sync_outputs: cli.sync_outputs,
         };
 
         builder = builder.merge(Serialized::defaults(overrides));
