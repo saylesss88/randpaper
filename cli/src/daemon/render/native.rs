@@ -25,9 +25,8 @@ impl NativeRenderer {
             handle.abort();
         }
         for monitor in monitors {
-            let img_path = shared
-                .map(|p| p.to_path_buf())
-                .unwrap_or_else(|| cache.pick_random().to_path_buf());
+            let img_path =
+                shared.map_or_else(|| cache.pick_random().to_path_buf(), Path::to_path_buf);
             let monitor_name = monitor.clone();
             let stop = Arc::new(AtomicBool::new(false));
             self.stop_flags.push(Arc::clone(&stop));

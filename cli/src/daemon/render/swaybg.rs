@@ -18,9 +18,7 @@ fn build_swaybg_args(
 ) -> Vec<String> {
     let mut args = Vec::new();
     for monitor in monitors {
-        let img = shared
-            .map(|p| p.to_path_buf())
-            .unwrap_or_else(|| cache.pick_random().to_path_buf());
+        let img = shared.map_or_else(|| cache.pick_random().to_path_buf(), Path::to_path_buf);
         let Ok(abs_path) = img.canonicalize() else {
             continue;
         };
