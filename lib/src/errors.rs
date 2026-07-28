@@ -35,4 +35,11 @@ pub enum RenderError {
 
     #[error("Integer overflow in buffer size calculation")]
     Overflow,
+
+    /// No supported image files were found in the scanned directory.
+    #[error("No supported images found in directory")]
+    EmptyCache,
+    /// Directory traversal failed.
+    #[error("Walkdir error: {0}")]
+    Walkdir(#[from] walkdir::Error),
 }

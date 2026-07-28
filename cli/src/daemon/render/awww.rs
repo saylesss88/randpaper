@@ -6,7 +6,7 @@ use tokio::process::Command;
 use tokio::time::sleep;
 
 use crate::cli::Config;
-use crate::wallpaper::WallpaperCache;
+use randpaper_lib::wallpaper::WallpaperCache;
 
 /// Attempts to find a compatible binary for `awww`.
 ///

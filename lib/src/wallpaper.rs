@@ -3,8 +3,7 @@ use std::path::{Path, PathBuf};
 use rand::prelude::IndexedRandom;
 use walkdir::WalkDir;
 
-#[cfg(feature = "waybar")]
-use crate::theme;
+use crate::errors::RenderError;
 
 /// A collection of discovered image files available for selection.
 ///
@@ -26,10 +25,8 @@ impl WallpaperCache {
     /// Returns an error if:
     /// - The directory cannot be read.
     /// - No supported image files are found.
-    pub fn new<P: AsRef<Path>>(dir: P) -> anyhow::Result<Self> {
+    pub fn new<P: AsRef<Path>>(dir: P) -> Result<Self, RenderError> {
         // Ensure the theme directory/fallback CSS exists before we start picking wallpapers
-        #[cfg(feature = "waybar")]
-        theme::ensure_theme_exists()?;
         let mut files = Vec::new();
 
         // Recursively walk through the directory
@@ -38,9 +35,7 @@ impl WallpaperCache {
             if !entry.file_type().is_file() {
                 continue;
             }
-
             let path = entry.path();
-
             // Filter by file extension
             let Some(ext) = path.extension().and_then(|s| s.to_str()) else {
                 continue;
@@ -51,11 +46,9 @@ impl WallpaperCache {
                 || ext.eq_ignore_ascii_case("png")
                 || ext.eq_ignore_ascii_case("bmp")
                 || ext.eq_ignore_ascii_case("webp");
-
             if !is_supported {
                 continue;
             }
-
             // Store canonicalized absolute paths to prevent resolution issues later.
             // We skip files that cannot be canonicalized (e.g., permission issues).
             let Ok(abs) = path.canonicalize() else {
@@ -66,7 +59,7 @@ impl WallpaperCache {
         }
 
         if files.is_empty() {
-            anyhow::bail!("No supported images found in directory.");
+            return Err(RenderError::EmptyCache);
         }
 
         log::info!("Cached {} wallpapers.", files.len());
@@ -79,6 +72,7 @@ impl WallpaperCache {
     ///
     /// Panics if the cache is empty, though the `new` constructor
     /// guarantees at least one file is present.
+    #[must_use]
     pub fn pick_random(&self) -> &Path {
         let mut rng = rand::rng();
         self.files

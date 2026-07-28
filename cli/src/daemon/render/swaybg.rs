@@ -1,7 +1,9 @@
-use crate::wallpaper::WallpaperCache;
-use anyhow::Context;
 use std::path::Path;
+
+use anyhow::Context;
 use tokio::process::{Child, Command};
+
+use randpaper_lib::wallpaper::WallpaperCache;
 
 /// Constructs the command-line arguments for `swaybg`.
 ///

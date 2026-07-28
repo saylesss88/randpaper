@@ -6,7 +6,6 @@ mod daemon_lock;
 #[cfg(any(feature = "waybar", feature = "terminals"))]
 mod theme;
 mod traits;
-mod wallpaper;
 
 #[cfg(feature = "native-renderer")]
 use std::sync::{Arc, atomic::AtomicBool};
@@ -24,7 +23,7 @@ use randpaper_lib::layer;
 use crate::backends::{hyprland::HyprlandBackend, mango::MangoBackend, sway::SwayBackend};
 use crate::daemon_lock::session_key;
 use crate::traits::Backend;
-use crate::wallpaper::WallpaperCache;
+use randpaper_lib::wallpaper::WallpaperCache;
 
 /// # Errors
 ///

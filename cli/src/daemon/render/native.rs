@@ -1,9 +1,10 @@
-use crate::wallpaper::WallpaperCache;
 use std::path::Path;
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
+
+use randpaper_lib::wallpaper::WallpaperCache;
 
 pub struct NativeRenderer {
     handles: Vec<tokio::task::JoinHandle<()>>,

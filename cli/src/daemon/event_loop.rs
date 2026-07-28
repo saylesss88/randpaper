@@ -8,8 +8,9 @@ use tokio::{
 use super::render;
 #[cfg(any(feature = "waybar", feature = "terminals"))]
 use crate::theme::{self, update_theme_file};
-use crate::{cli::Config, daemon_lock::session_key, traits::Backend, wallpaper::WallpaperCache};
+use crate::{cli::Config, daemon_lock::session_key, traits::Backend};
 use randpaper_ipc::{self, DaemonCommand, DaemonState};
+use randpaper_lib::wallpaper::WallpaperCache;
 
 /// Runs the persistent background process that cycles wallpapers and themes.
 ///

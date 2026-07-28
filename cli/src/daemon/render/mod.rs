@@ -1,14 +1,14 @@
-use crate::cli::{Config, RendererType};
-
-#[cfg(feature = "native-renderer")]
-use crate::daemon::render::native::NativeRenderer;
-use crate::wallpaper::WallpaperCache;
-use tokio::process::Child;
-
 pub mod awww;
 #[cfg(feature = "native-renderer")]
 pub mod native;
 mod swaybg;
+
+use tokio::process::Child;
+
+use crate::cli::{Config, RendererType};
+#[cfg(feature = "native-renderer")]
+use crate::daemon::render::native::NativeRenderer;
+use randpaper_lib::wallpaper::WallpaperCache;
 
 /// Manages the lifecycle and execution of wallpaper rendering backends.
 ///
