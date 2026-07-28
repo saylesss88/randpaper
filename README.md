@@ -124,6 +124,7 @@ wallpaper_dir = "/home/user/Pictures/wallpapers"
 backend = "sway"        # "sway" | "hyprland" | "mango"
 renderer = "awww"       # "swaybg" | "awww" | "native"
 time = "30m"            # used only in daemon mode
+sync_outputs = false    # If true, all monitors have the same wallpaper
 
 # The following only work with awww/swww
 transition_type = "wipe"
@@ -140,6 +141,10 @@ Precedence:
 ---
 
 ## Usage
+
+By default, `randpaper` sets a different random wallpaper for each monitor. To
+opt out and have matching wallpapers, add `sync_outputs = true` to the
+`config.toml`.
 
 **Command flag table**
 
