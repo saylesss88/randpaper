@@ -768,14 +768,12 @@ dependencies = [
  "humantime",
  "image",
  "log",
- "rand",
  "randpaper_ipc",
  "randpaper_lib",
  "serde",
  "serde_json",
  "swayipc-async",
  "tokio",
- "walkdir",
  "xdg",
 ]
 
