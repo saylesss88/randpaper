@@ -28,8 +28,9 @@ randpaper_lib = "0.2.1"
 ```
 
 ```rust
-use randpaper_lib::layer::render_wallpaper;
 use std::path::Path;
+
+use randpaper_lib::layer::render_wallpaper;
 
 fn main() -> Result<(), randpaper_lib::errors::RenderError> {
     // Render on a specific monitor
@@ -69,13 +70,14 @@ error occurs.
 any thread to cleanly unblock the call on the next event loop iteration.
 
 ```rust
-use randpaper_lib::layer::render_wallpaper;
 use std::{
     path::Path,
     sync::{Arc, atomic::{AtomicBool, Ordering}},
     thread,
     time::Duration,
 };
+
+use randpaper_lib::layer::render_wallpaper;
 
 fn main() -> Result<(), randpaper_lib::errors::RenderError> {
     let stop = Arc::new(AtomicBool::new(false));
@@ -161,7 +163,7 @@ loop {
 
 This means `WallpaperHandle::stop()` returns within ~100ms regardless of
 compositor activity, making it safe to call from async context without stalling
-the tokio runtime.
+the `tokio` runtime.
 
 ## Limitations
 
