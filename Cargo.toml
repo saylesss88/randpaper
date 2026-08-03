@@ -33,7 +33,7 @@ exclude = [
 [workspace.dependencies]
 anyhow = {version = "1.0.104", default-features = false}
 async-trait = "0.1.91"
-clap = {version = "4.6.4", features = ["derive"]}
+clap = {version = "4.6.5", features = ["derive"]}
 color-thief = {version = "0.2.2"}
 dirs = "6.0.0"
 env_logger = {version = "0.11.11", default-features = false}
