@@ -4,7 +4,7 @@ default-members = ["lib", "cli", "ipc"]
 resolver = "3"
 
 [workspace.package]
-version = "0.5.1"
+version = "0.6.0"
 edition = "2024"
 description = "A customizable wallpaper daemon for per-monitor cycling, one-shot application, and optional theme synchronization for Waybar and terminals."
 readme = "README.md"
@@ -65,7 +65,7 @@ tokio = {version = "1.53.1", features = [
 walkdir = "2.5.0"
 wayland-client = {version = "0.31.15"}
 xdg = "3.0.0"
-randpaper_lib = {path = "lib", version = "0.2.1"}
+randpaper_lib = {path = "lib", version = "0.2.2"}
 randpaper_ipc = {path = "ipc", version = "0.1.1"}
 
 [workspace.lints.rust]
