@@ -8,6 +8,7 @@ repository.workspace = true
 readme = "README.md"
 description = "Randpaper's inter process communication"
 keywords = ["wayland", "wallpaper", "layer-shell", "wlroots", "IPC"]
+exclude.workspace = true
 
 [lib]
 name = "randpaper_ipc"
@@ -17,4 +18,7 @@ path = "src/lib.rs"
 tokio.workspace = true
 xdg.workspace = true
 log.workspace = true
-thiserror = {version = "2.0.19", default-features = false}
+thiserror = { version = "2.0.19", default-features = false }
+
+[lints]
+workspace = true

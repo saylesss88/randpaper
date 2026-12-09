@@ -8,17 +8,19 @@ repository.workspace = true
 readme = "README.md"
 description = "Render a wallpaper image onto a Wayland output using zwlr_layer_shell_v1. No swaybg or swww required, pure Rust Wayland plumbing."
 keywords = ["wayland", "wallpaper", "layer-shell", "wlroots", "compositor"]
+exclude.workspace = true
+categories.workspace = true
 
 [lib]
 name = "randpaper_lib"
 path = "src/lib.rs"
 
 [dependencies]
-image = {workspace = true, optional = true}
-rustix = {version = "1.1.4", default-features = false, optional = true}
-smithay-client-toolkit = {workspace = true, optional = true}
-thiserror = {version = "2.0.19", default-features = false}
-wayland-client = {workspace = true, optional = true}
+image = { workspace = true, optional = true }
+rustix = { version = "1.1.4", default-features = false, optional = true }
+smithay-client-toolkit = { workspace = true, optional = true }
+thiserror = { version = "2.0.19", default-features = false }
+wayland-client = { workspace = true, optional = true }
 log.workspace = true
 rand.workspace = true
 walkdir.workspace = true
@@ -26,8 +28,11 @@ walkdir.workspace = true
 [features]
 default = ["native-renderer"]
 native-renderer = [
-	"dep:smithay-client-toolkit",
-	"dep:wayland-client",
-	"dep:rustix",
-	"dep:image",
+  "dep:smithay-client-toolkit",
+  "dep:wayland-client",
+  "dep:rustix",
+  "dep:image",
 ]
+
+[lints]
+workspace = true

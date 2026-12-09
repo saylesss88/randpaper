@@ -9,6 +9,8 @@ repository.workspace = true
 description.workspace = true
 keywords.workspace = true
 readme.workspace = true
+exclude.workspace = true
+categories.workspace = true
 
 [features]
 default = ["waybar", "terminals", "native-renderer"]
@@ -22,16 +24,19 @@ randpaper_ipc.workspace = true
 anyhow.workspace = true
 async-trait.workspace = true
 clap.workspace = true
-color-thief = {workspace = true, optional = true}
+color-thief = { workspace = true, optional = true }
 dirs.workspace = true
 env_logger.workspace = true
 figment.workspace = true
 fslock.workspace = true
 humantime.workspace = true
-image = {workspace = true, optional = true}
+image = { workspace = true, optional = true }
 log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 swayipc-async.workspace = true
 tokio.workspace = true
 xdg.workspace = true
+
+[lints]
+workspace = true

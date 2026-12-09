@@ -32,7 +32,11 @@ use crate::errors::RenderError;
 ///
 /// * `image_path`   – path to the image (JPEG, PNG, BMP, WebP)
 /// * `output_name`  – connector name e.g. `"eDP-1"`. `None` lets the
-///   compositor choose (good for single-monitor setups).
+///   compositor choose (good for single-monitor setups). A named output that
+///   isn't connected is waited for, not replaced by another one.
+///
+/// Monitors can disappear and come back (sleep, DPMS, hotplug). The wallpaper is
+/// drawn again each time the output returns.
 ///
 /// # Errors
 /// Returns an error if the Wayland connection fails, the image cannot be
@@ -71,7 +75,7 @@ pub fn render_wallpaper(
         image,
         width: 0,
         height: 0,
-        first_configure: true,
+        needs_draw: true,
         target_output: output_name.map(str::to_owned),
         draw_error: None,
     };
@@ -81,10 +85,12 @@ pub fn render_wallpaper(
     // is now Some. If no name was requested, we create a surface with output=None.
     event_queue.roundtrip(&mut state)?;
 
-    if state.layer.is_none() {
-        // Either no output_name was given, or the named output wasn't found yet —
-        // fall back to compositor-chosen output.
-        state.create_layer_surface(&qh, None);
+    if state.layer.is_none()
+        && let Some(name) = output_name
+    {
+        // Don't fall back to another output: that would cover its wallpaper.
+        // new_output() creates the surface once the monitor shows up.
+        log::info!("output {name} is not connected, waiting for it");
     }
 
     loop {
@@ -111,6 +117,10 @@ pub fn render_wallpaper(
         } // Use a short timeout so we don't block forever
 
         event_queue.dispatch_pending(&mut state)?;
+
+        if let Some(e) = state.draw_error.take() {
+            log::error!("failed to draw wallpaper on {output_name:?}: {e}");
+        }
     }
 }
 
@@ -129,7 +139,8 @@ struct WallpaperState {
     image: DynamicImage,
     width: u32,
     height: u32,
-    first_configure: bool,
+    /// Set whenever the current surface has no buffer of the right size yet.
+    needs_draw: bool,
     /// Connector name we want to render on, e.g. "eDP-1".
     target_output: Option<String>,
     draw_error: Option<RenderError>,
@@ -156,6 +167,9 @@ impl WallpaperState {
         layer.set_size(0, 0); // fill the output
         layer.commit();
         self.layer = Some(layer);
+        // A new surface starts out empty, so the next configure must draw.
+        self.pool = None;
+        self.needs_draw = true;
     }
 
     fn draw(&mut self, qh: &QueueHandle<Self>) -> Result<(), RenderError> {
@@ -315,6 +329,9 @@ impl OutputHandler for WallpaperState {
                 self.width = mode.dimensions.0.cast_unsigned();
                 self.height = mode.dimensions.1.cast_unsigned();
             }
+            if self.layer.is_none() {
+                self.create_layer_surface(qh, None);
+            }
         }
     }
 
@@ -335,20 +352,35 @@ impl OutputHandler for WallpaperState {
 }
 
 impl LayerShellHandler for WallpaperState {
-    fn closed(&mut self, _conn: &Connection, _qh: &QueueHandle<Self>, _layer: &LayerSurface) {
-        log::warn!("closed fired for target: {:?}", self.target_output);
+    fn closed(&mut self, _conn: &Connection, _qh: &QueueHandle<Self>, layer: &LayerSurface) {
+        log::debug!("closed fired for target: {:?}", self.target_output);
+        // The output went away. Drop the dead surface; new_output() makes a
+        // fresh one when the monitor returns. Ignore a late event for a surface
+        // that has already been replaced.
+        if self.layer.as_ref() == Some(layer) {
+            self.layer = None;
+            self.pool = None;
+        }
     }
 
     fn configure(
         &mut self,
         _conn: &Connection,
         qh: &QueueHandle<Self>,
-        _layer: &LayerSurface,
+        layer: &LayerSurface,
         configure: LayerSurfaceConfigure,
         _serial: u32,
     ) {
-        self.width = NonZeroU32::new(configure.new_size.0).map_or(1920, NonZeroU32::get);
-        self.height = NonZeroU32::new(configure.new_size.1).map_or(1080, NonZeroU32::get);
+        if self.layer.as_ref() != Some(layer) {
+            return;
+        }
+        let width = NonZeroU32::new(configure.new_size.0).map_or(1920, NonZeroU32::get);
+        let height = NonZeroU32::new(configure.new_size.1).map_or(1080, NonZeroU32::get);
+        if (width, height) != (self.width, self.height) {
+            self.width = width;
+            self.height = height;
+            self.needs_draw = true;
+        }
 
         let needed = self.width as usize * self.height as usize * 4;
         match &mut self.pool {
@@ -364,10 +396,10 @@ impl LayerShellHandler for WallpaperState {
             },
             _ => {}
         }
-        if self.first_configure {
-            self.first_configure = false;
-            if let Err(e) = self.draw(qh) {
-                self.draw_error = Some(e);
+        if self.needs_draw {
+            match self.draw(qh) {
+                Ok(()) => self.needs_draw = false,
+                Err(e) => self.draw_error = Some(e),
             }
         }
     }
