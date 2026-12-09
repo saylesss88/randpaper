@@ -42,18 +42,18 @@ wallpaper.
 
 **Prerequisites**
 
-`swaybg` or (`awww` / `swww`) are no longer required, if you want a simple static renderer written in Rust, try `native`.
+`swaybg` or (`awww` / `swww`) are no longer required, if you want a simple
+static renderer written in Rust, try `native`.
 
 If you want slick animations and more, choose `awww`.
 
 **Optional features**
 
-| Feature| Dependencies | Functionality|
-|:--------|:--------------|:-------------|
-| `waybar`| `color-thief`, `image`| Generate `waybar.css` from current image|
-| `terminals`| `color-thief`, `image`| Generate terminal theme from current image|
-| `native-renderer`| `smithay-client-toolkit`,`wayland-client`,`rustix`,`image`| A static renderer written in Rust |
-
+| Feature           | Dependencies                                               | Functionality                              |
+| :---------------- | :--------------------------------------------------------- | :----------------------------------------- |
+| `waybar`          | `color-thief`, `image`                                     | Generate `waybar.css` from current image   |
+| `terminals`       | `color-thief`, `image`                                     | Generate terminal theme from current image |
+| `native-renderer` | `smithay-client-toolkit`,`wayland-client`,`rustix`,`image` | A static renderer written in Rust          |
 
 ```bash
 # Just waybar colors, no terminal theming
@@ -73,7 +73,6 @@ cargo install randpaper
 After `randpaper` and `awww` are installed, you can ensure that it automatically
 detects your monitors and see which transition you like with commands like:
 
-
 ```bash
 # Use fade transitions
 randpaper --renderer awww --transition-type fade --transition-step 90 --transition-fps 60 --wallpaper-dir ~/Pictures/wallpapers
@@ -87,16 +86,15 @@ randpaper --renderer awww --transition-type wipe --transition-step 90 --transiti
 Once you find what you like, either add an `exec` to the chosen command, or
 throw the options in a `config.toml` and simplify the `exec` greatly.
 
-> [!NOTE]
-> It’s safe to use `exec_always` with `randpaper --daemon`; extra
-> starts exit cleanly if an instance is already running. (Same with from the
-> CLI)
+> [!NOTE] It’s safe to use `exec_always` with `randpaper --daemon`; extra starts
+> exit cleanly if an instance is already running. (Same with from the CLI)
 
 If you're on atomic fedora, it is required to install `libxkbcommon-devel`.
 
 ```bash
 rpm-ostree install libxkbcommon-devel
 ```
+
 ---
 
 ## Native Renderer
@@ -107,9 +105,8 @@ randpaper includes a built-in Wayland wallpaper renderer written in Rust using
 It creates a `zwlr_layer_shell_v1` surface at the background layer and renders
 directly via shared memory (`wl_shm`), one surface per monitor.
 
-> [!NOTE]
-> The native renderer is a WIP. It's functional but bare bones, no transitions,
-> no animation. Use `--renderer native` to opt in.
+> [!NOTE] The native renderer is a WIP. It's functional but bare bones, no
+> transitions, no animation. Use `--renderer native` to opt in.
 
 ## 📚️ Configuration (Optional)
 
@@ -148,25 +145,24 @@ opt out and have matching wallpapers, add `sync_outputs = true` to the
 
 **Command flag table**
 
-| Flag                    | Description                                  | Default       |
-| :---------------------- | :------------------------------------------- | :------------ |
-| `[DIR]`                 | Directory containing images                  | `.`           |
-| `-t, --time`            | Time between changes(e.g., 15m, 1h)          | NA            |
-| `--daemon`              | Activate daemon-mode, `--time` also required | NA            |
-| `-w, --wallpaper-dir`   | Directory containing wallpaper images        | `.`           |
-| `--config`              | Directory containing `config.toml`           | NA            |
-| `-b, --backend`         | Detection backend: `sway` or `hyprland`      | `sway`        |
-| `-o, --outputs`         | Specific outputs to target (Sway only)       | Auto-discover |
-| `-r, --renderer`        | Renderer tool: `swaybg` or `awww`            | `swaybg`      |
-| `--transition-type`     | swww transition: `fade`, `wipe`, `outer`     | `simple`      |
-| `-s, --transition-step` | swww transition step (0-100)                 | `90`          |
-| `-f, --transition-fps`  | swww target frame rate for transitions       | `30`          |
+| Flag                      | Description                                  | Default       |
+| :------------------------ | :------------------------------------------- | :------------ |
+| `[DIR]`                   | Directory containing images                  | `.`           |
+| `-t, --time`              | Time between changes(e.g., 15m, 1h)          | NA            |
+| `--daemon`                | Activate daemon-mode, `--time` also required | NA            |
+| `-w, --wallpaper-dir`     | Directory containing wallpaper images        | `.`           |
+| `--config`                | Directory containing `config.toml`           | NA            |
+| `-b, --backend`           | Detection backend: `sway` or `hyprland`      | `sway`        |
+| `-o, --outputs`           | Specific outputs to target (Sway only)       | Auto-discover |
+| `-r, --renderer`          | Renderer tool: `swaybg` or `awww`            | `swaybg`      |
+| `-T`, `--transition-type` | swww transition: `fade`, `wipe`, `outer`     | `simple`      |
+| `-s, --transition-step`   | swww transition step (0-100)                 | `90`          |
+| `-f, --transition-fps`    | swww target frame rate for transitions       | `30`          |
 
 - `--transition-type`: Choose between (`simple`, `fade`, `wipe`, `outer`,
   `inner`, `random`)
 
-> [!NOTE]
-> All transition options are ignored when using `--renderer swaybg` and
+> [!NOTE] All transition options are ignored when using `--renderer swaybg` and
 > `--renderer native`
 
 ---
@@ -205,9 +201,8 @@ bind = $mainMod SHIFT, N, exec, randpaper
 bind=SUPER+SHIFT,N,spawn,randpaper
 ```
 
-> [!NOTE]
-> For this to work, you need to add `randpaper` and `awww`'s PATHS to MangoWM's
-> startup environment. (i.e., add environment variables).
+> [!NOTE] For this to work, you need to add `randpaper` and `awww`'s PATHS to
+> MangoWM's startup environment. (i.e., add environment variables).
 >
 > - `mango/env.conf`
 >
@@ -262,8 +257,7 @@ without spawning a separate process (there's a guard preventing this anyways):
 pkill -USR1 randpaper
 ```
 
-> [!NOTE]
-> Using `pkill` can be hit or miss. Try the new IPC when using the
+> [!NOTE] Using `pkill` can be hit or miss. Try the new IPC when using the
 > daemon. (`randpaper next`)
 
 ## Randpaper IPC
@@ -286,8 +280,7 @@ Commands are sent via `randpaper` subcommands:
 The socket is cleaned up and re-created on each daemon start, so stale sockets
 from a previous session are handled automatically.
 
-> [!IMPORTANT]
-> `randpaper_ipc` relies on the daemon being running to work.
+> [!IMPORTANT] `randpaper_ipc` relies on the daemon being running to work.
 
 ---
 
@@ -429,9 +422,8 @@ window#waybar {
 Obviously, the more hard-coded colors you replace with the dynamically generated
 CSS variables the more noticeable it will be.
 
-> [!NOTE]
-> Just adding the `@import` at the top makes the variables available, you need
-> to reference them for the changes to be applied.
+> [!NOTE] Just adding the `@import` at the top makes the variables available,
+> you need to reference them for the changes to be applied.
 
 - On NixOS, after cycling with one-shot run `pkill -USR2 waybar` to apply the
   new theme. (Causes a flicker)
@@ -489,9 +481,9 @@ wayland.windowManager.sway = {
 };
 ```
 
-> [!NOTE]
-> `randpaper` manages the renderer process for you. You do not need separate
-> `exec-once = swaybg ...` or `exec-once = swww ...` lines in your config.
+> [!NOTE] `randpaper` manages the renderer process for you. You do not need
+> separate `exec-once = swaybg ...` or `exec-once = swww ...` lines in your
+> config.
 
 ### Using the `config.toml` on NixOS
 

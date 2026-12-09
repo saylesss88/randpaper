@@ -31,7 +31,7 @@ pub struct Cli {
     #[arg(short, long)]
     pub outputs: Option<Vec<String>>,
 
-    #[arg(short, long)]
+    #[arg(short = 'T', long)]
     pub transition_type: Option<String>,
 
     #[arg(short = 's', long)]
@@ -186,5 +186,16 @@ impl Config {
         builder = builder.merge(Env::prefixed("RANDPAPER_"));
 
         Ok(builder.extract()?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Cli;
+    use clap::CommandFactory;
+
+    #[test]
+    fn verify_cli() {
+        Cli::command().debug_assert();
     }
 }
